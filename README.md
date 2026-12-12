@@ -40,3 +40,12 @@ The Content Security Policy allows the Google Fonts stylesheet and font files us
 - Keep `package-lock.json` committed and use `npm ci` for reproducible installs. Review `npm audit` output before dependency updates.
 - `public/` is published as-is. Keep source scripts, scratch assets, credentials, and local-only files outside it.
 - Keep the HTTPS deployment enabled so the HSTS header is effective.
+
+
+## Portfolio integrations
+
+- Public GitHub repository metadata is loaded from the GitHub REST API and has a profile link fallback if the API is unavailable.
+- The contact form validates in the browser and opens a prefilled email by default. To send through Formspree, set `VITE_FORMSPREE_ENDPOINT` to your Formspree form endpoint in the hosting provider's environment settings. This endpoint is public by design; never put a private key in a `VITE_*` variable.
+- Recruiter Mode downloads the existing CV at `/Sanjana-Banjare-Resume.pdf`. Replace that file when the resume is updated.
+- Case studies display architecture summaries from the technologies already listed in the portfolio. Add verified demo URLs and real project screenshots to the project data before publishing them.
+- GitHub's contribution graph requires authenticated GraphQL access; this static site intentionally does not ship a personal access token.

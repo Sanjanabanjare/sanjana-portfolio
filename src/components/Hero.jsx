@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import CharacterCanvas from './CharacterCanvas';
 
-export default function Hero({ onStateUpdate }) {
+export default function Hero({ onStateUpdate, motionEnabled = true }) {
   const [characterState, setCharacterState] = useState({
     isEyeContact: true,
     frame: 'center',
@@ -20,7 +20,13 @@ export default function Hero({ onStateUpdate }) {
   return (
     <section className="hero-section" id="home">
       {/* 360° Zero-Lag Character Canvas (Motionless Body, Head Rotation Only) */}
-      <CharacterCanvas onStateChange={handleStateChange} />
+      <CharacterCanvas onStateChange={handleStateChange} motionEnabled={motionEnabled} />
+
+      <div className="hero-orbit-frame" aria-hidden="true">
+        <span className="orbit-frame-label orbit-frame-label-top">PORTRAIT / 01</span>
+        <span className="orbit-frame-label orbit-frame-label-bottom">CURSOR REACTIVE</span>
+        <i className="orbit-frame-node" />
+      </div>
 
       {/* Decorative Hand-Drawn Doodles matching the uploaded reference design */}
       <div className="hero-doodles-layer" aria-hidden="true">

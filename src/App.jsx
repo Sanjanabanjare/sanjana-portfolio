@@ -8,6 +8,9 @@ import SkillsSection from './components/SkillsSection';
 import EducationSection from './components/EducationSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
+import WhyHireMe from './components/WhyHireMe';
+import RecruiterMode from './components/RecruiterMode';
+import CommandPalette from './components/CommandPalette';
 import CustomCursor from './components/CustomCursor';
 import './App.css';
 
@@ -19,6 +22,7 @@ function App() {
   });
 
   const [activeSection, setActiveSection] = useState('home');
+  const [portraitMotionEnabled, setPortraitMotionEnabled] = useState(true);
 
   useEffect(() => {
     const sections = document.querySelectorAll('.portfolio-section');
@@ -76,12 +80,19 @@ function App() {
       <CustomCursor isEyeContact={characterState.isEyeContact} />
 
       {/* Centered Floating Frosted-Glass Navigation */}
-      <Navbar activeSection={activeSection} />
+      <Navbar
+        activeSection={activeSection}
+        portraitMotionEnabled={portraitMotionEnabled}
+        onPortraitMotionToggle={() => setPortraitMotionEnabled((enabled) => !enabled)}
+      />
+      <RecruiterMode />
+      <CommandPalette />
 
       {/* Award-Winning Luxury Hero Section with 360° Zero-Lag Cursor Tracking */}
-      <Hero onStateUpdate={setCharacterState} />
+      <Hero onStateUpdate={setCharacterState} motionEnabled={portraitMotionEnabled} />
 
       <AboutSection />
+      <WhyHireMe />
       <ExperienceSection />
       <ProjectsSection />
       <SkillsSection />

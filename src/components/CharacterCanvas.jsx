@@ -9,7 +9,7 @@ import {
   angleToFrameIndex,
 } from '../utils/math';
 
-export default function CharacterCanvas({ onStateChange }) {
+export default function CharacterCanvas({ onStateChange, motionEnabled = true }) {
   const canvasRef = useRef(null);
   const [loadProgress, setLoadProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -18,6 +18,7 @@ export default function CharacterCanvas({ onStateChange }) {
   const imagesRef = useRef([]);
   const centerImageRef = useRef(null);
   const smoothedAngleRef = useRef(0);
+  const motionEnabledRef = useRef(motionEnabled);
   const cursorPosRef = useRef({
     x: typeof window !== 'undefined' ? window.innerWidth / 2 : 0,
     y: typeof window !== 'undefined' ? window.innerHeight / 2 : 0,
@@ -28,6 +29,17 @@ export default function CharacterCanvas({ onStateChange }) {
     currentFrame: 'center',
     angleDeg: 0,
   });
+
+  useEffect(() => {
+    motionEnabledRef.current = motionEnabled;
+    if (!motionEnabled) {
+      cursorPosRef.current.active = false;
+      smoothedAngleRef.current = 0;
+      const canvas = canvasRef.current;
+      canvas?.style.setProperty('--avatar-tilt-x', '0deg');
+      canvas?.style.setProperty('--avatar-tilt-y', '0deg');
+    }
+  }, [motionEnabled]);
 
   // Preload all 64 WebP frames and center.webp
   useEffect(() => {
@@ -79,14 +91,23 @@ export default function CharacterCanvas({ onStateChange }) {
   // Listen to cursor / touch movement
   useEffect(() => {
     function handlePointerMove(e) {
+      if (!motionEnabledRef.current) return;
       cursorPosRef.current = {
         x: e.clientX,
         y: e.clientY,
         active: true,
       };
+      const canvas = canvasRef.current;
+      if (canvas && window.matchMedia('(min-width: 760px)').matches) {
+        const tiltX = ((e.clientY / window.innerHeight) - 0.5) * -2.2;
+        const tiltY = ((e.clientX / window.innerWidth) - 0.5) * 2.8;
+        canvas.style.setProperty('--avatar-tilt-x', `${tiltX.toFixed(2)}deg`);
+        canvas.style.setProperty('--avatar-tilt-y', `${tiltY.toFixed(2)}deg`);
+      }
     }
 
     function handleTouchMove(e) {
+      if (!motionEnabledRef.current) return;
       if (e.touches && e.touches[0]) {
         cursorPosRef.current = {
           x: e.touches[0].clientX,
@@ -195,7 +216,7 @@ export default function CharacterCanvas({ onStateChange }) {
 
       // Center eye contact deadzone (~12% screen radius)
       const deadzoneRadius = Math.min(width, height) * DEADZONE_RATIO;
-      const inDeadzone = !cursor.active || distance < deadzoneRadius;
+      const inDeadzone = !motionEnabledRef.current || !cursor.active || distance < deadzoneRadius;
 
       let selectedImg = null;
       let currentFrameName = 'center';

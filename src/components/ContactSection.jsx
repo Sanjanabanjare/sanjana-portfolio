@@ -5,23 +5,36 @@ export default function ContactSection() {
   const [formSent, setFormSent] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const emailAddress = 'Sanjanabanjare2512@gmail.com';
+  const [formStatus, setFormStatus] = useState('');
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText(emailAddress);
+    navigator.clipboard?.writeText(emailAddress).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Simulate sending message or open mail client
-    window.location.href = `mailto:${emailAddress}?subject=Contact from ${encodeURIComponent(
-      formData.name || 'Portfolio Visitor'
-    )}&body=${encodeURIComponent(formData.message)}%0A%0AReply to: ${encodeURIComponent(
-      formData.email
-    )}`;
-    setFormSent(true);
-    setTimeout(() => setFormSent(false), 4000);
+    const form = e.currentTarget;
+    if (!form.reportValidity()) return;
+    const payload = { name: formData.name.trim(), email: formData.email.trim(), message: formData.message.trim() };
+    const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
+    setFormStatus('Sending your message…');
+    if (endpoint) {
+      try {
+        const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+        if (!response.ok) throw new Error('Message service returned an error');
+        setFormSent(true);
+        setFormStatus('Message sent. Thank you for reaching out!');
+        setFormData({ name: '', email: '', message: '' });
+      } catch {
+        setFormStatus('Could not send right now. Your email app can still prepare the message.');
+        window.location.href = `mailto:${emailAddress}?subject=${encodeURIComponent(`Portfolio message from ${payload.name}`)}&body=${encodeURIComponent(`${payload.message}\n\nReply to: ${payload.email}`)}`;
+      }
+      return;
+    }
+    setFormStatus('Your email app is opening with the message ready to send.');
+    window.location.href = `mailto:${emailAddress}?subject=${encodeURIComponent(`Portfolio message from ${payload.name}`)}&body=${encodeURIComponent(`${payload.message}\n\nReply to: ${payload.email}`)}`;
   };
 
   return (
@@ -40,12 +53,12 @@ export default function ContactSection() {
             </p>
 
             <div className="contact-actions-box">
-              <div className="email-copy-pill interactive" onClick={handleCopyEmail}>
+              <button type="button" className="email-copy-pill interactive" onClick={handleCopyEmail} aria-label="Copy email address">
                 <span className="email-label">{emailAddress}</span>
                 <span className="copy-badge">
                   {copied ? '✓ Copied!' : 'Copy Email'}
                 </span>
-              </div>
+              </button>
 
               <a
                 href={`mailto:${emailAddress}`}
@@ -97,6 +110,10 @@ export default function ContactSection() {
                 <input
                   type="text"
                   id="name"
+                  name="name"
+                  autoComplete="name"
+                  minLength={2}
+                  maxLength={80}
                   required
                   placeholder="e.g. Alex Smith"
                   value={formData.name}
@@ -110,6 +127,9 @@ export default function ContactSection() {
                 <input
                   type="email"
                   id="email"
+                  name="email"
+                  autoComplete="email"
+                  maxLength={254}
                   required
                   placeholder="alex@company.com"
                   value={formData.email}
@@ -122,6 +142,9 @@ export default function ContactSection() {
                 <label htmlFor="message">Message</label>
                 <textarea
                   id="message"
+                  name="message"
+                  minLength={10}
+                  maxLength={4000}
                   required
                   rows={4}
                   placeholder="Tell me about your project, idea, or role..."
@@ -131,8 +154,9 @@ export default function ContactSection() {
                 />
               </div>
 
+              <p className="contact-form-status" role="status" aria-live="polite">{formStatus}</p>
               <button type="submit" className="btn-form-submit interactive">
-                <span>{formSent ? 'Opening Mail Client...' : 'Send Message ↗'}</span>
+                <span>{formSent ? 'Message sent ✓' : 'Send Message ↗'}</span>
               </button>
             </form>
           </div>

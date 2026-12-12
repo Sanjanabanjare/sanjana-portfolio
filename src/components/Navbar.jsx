@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export default function Navbar({ activeSection = 'home' }) {
+export default function Navbar({ activeSection = 'home', portraitMotionEnabled = true, onPortraitMotionToggle }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState(() => {
@@ -31,6 +31,7 @@ export default function Navbar({ activeSection = 'home' }) {
   const navItems = [
     { label: 'Home', href: '#home', id: 'home' },
     { label: 'About', href: '#about', id: 'about' },
+    { label: 'Why Hire Me', href: '#why-hire', id: 'why-hire' },
     { label: 'Experience', href: '#experience', id: 'experience' },
     { label: 'Projects', href: '#projects', id: 'projects' },
     { label: 'Skills', href: '#skills', id: 'skills' },
@@ -67,6 +68,18 @@ export default function Navbar({ activeSection = 'home' }) {
             <span className="green-live-dot" />
             <span className="badge-text">Open to opportunities</span>
           </a>
+          <button
+            type="button"
+            className={`portrait-motion-nav-toggle interactive ${portraitMotionEnabled ? 'is-on' : 'is-off'}`}
+            onClick={onPortraitMotionToggle}
+            aria-pressed={portraitMotionEnabled}
+            aria-label={`3D portrait motion ${portraitMotionEnabled ? 'on' : 'off'}. Click to turn it ${portraitMotionEnabled ? 'off' : 'on'}.`}
+            title={`3D portrait motion ${portraitMotionEnabled ? 'on' : 'off'}`}
+          >
+            <span className="portrait-motion-nav-icon" aria-hidden="true">3D</span>
+            <span className="portrait-motion-nav-label">Motion</span>
+            <span className="portrait-motion-nav-state">{portraitMotionEnabled ? 'ON' : 'OFF'}</span>
+          </button>
           <button
             type="button"
             className="theme-toggle interactive"
