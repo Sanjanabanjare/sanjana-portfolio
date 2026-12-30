@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 const username = 'Sanjanabanjare';
-const featured = ['eduverse-3d', 'gympro', 'Real-Time-Process-Monitoring-Dashboard'];
+const featured = ['Harloge', 'gympro', 'eduverse-3d', 'Real-Time-Process-Monitoring-Dashboard'];
 
 export default function GitHubActivity() {
   const [repos, setRepos] = useState([]);

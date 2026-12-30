@@ -115,7 +115,7 @@ export default function ContactSection() {
                   minLength={2}
                   maxLength={80}
                   required
-                  placeholder="e.g. Alex Smith"
+                  placeholder="e.g. Sanjana Banjare"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="interactive"
@@ -131,7 +131,7 @@ export default function ContactSection() {
                   autoComplete="email"
                   maxLength={254}
                   required
-                  placeholder="alex@company.com"
+                  placeholder="e.g. alex@example.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="interactive"

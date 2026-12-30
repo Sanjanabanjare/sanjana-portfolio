@@ -23,7 +23,7 @@ export default function AboutSection() {
 
             <p className="about-paragraph">
               My expertise spans programming, database management, API integration, and modern web technologies.
-              Through projects such as <strong>EduVerse and GymPro</strong>, I have explored innovative ways to bridge
+              Through projects such as <strong>EduVerse, GymPro, and HORLOGE</strong>, I have explored innovative ways to bridge
               technology with real-world challenges. Securing a{' '}
               <span className="accent-badge-text">Top 3 position in a college hackathon among 200+ participants</span>{' '}
               reflects my commitment to creative thinking, collaboration, and technical excellence.

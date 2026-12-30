@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 
 const nodes = [
-  { name: 'React', group: 'Frontend', projects: [{ name: 'EduVerse 3D', id: '01' }, { name: 'GymPro', id: '02' }] },
-  { name: 'Three.js', group: 'Immersive UI', projects: [{ name: 'EduVerse 3D', id: '01' }] },
-  { name: 'WebGL', group: 'Immersive UI', projects: [{ name: 'EduVerse 3D', id: '01' }] },
+  { name: 'React', group: 'Frontend', projects: [{ name: 'EduVerse 3D', id: '01' }, { name: 'GymPro', id: '02' }, { name: 'HORLOGE', id: '04' }] },
+  { name: 'Three.js', group: 'Immersive UI', projects: [{ name: 'EduVerse 3D', id: '01' }, { name: 'HORLOGE', id: '04' }] },
+  { name: 'WebGL', group: 'Immersive UI', projects: [{ name: 'EduVerse 3D', id: '01' }, { name: 'HORLOGE', id: '04' }] },
   { name: 'Node.js', group: 'Backend', projects: [{ name: 'EduVerse 3D', id: '01' }, { name: 'GymPro', id: '02' }] },
   { name: 'Express.js', group: 'Backend', projects: [{ name: 'GymPro', id: '02' }] },
   { name: 'MongoDB', group: 'Data', projects: [{ name: 'GymPro', id: '02' }] },

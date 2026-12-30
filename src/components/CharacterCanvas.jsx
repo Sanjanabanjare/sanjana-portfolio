@@ -141,9 +141,14 @@ export default function CharacterCanvas({ onStateChange, motionEnabled = true })
     let animationFrameId;
 
     function render() {
-      const dpr = window.devicePixelRatio || 1;
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const mobile = window.matchMedia('(max-width: 760px)').matches;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
 
       // Ensure canvas backing store matches retina display resolution
       const targetCanvasWidth = Math.floor(width * dpr);
@@ -167,8 +172,8 @@ export default function CharacterCanvas({ onStateChange, motionEnabled = true })
 
       // Use a square portrait window on larger screens so the image fills
       // the right half instead of spreading across the copy column.
-      const sourceX = width >= 640 ? imgW * (280 / 1280) : 0;
-      const sourceW = width >= 640 ? imgW * (720 / 1280) : imgW;
+      const sourceX = imgW * (280 / 1280);
+      const sourceW = imgW * (720 / 1280);
       const faceCenterX = (imgW * FACE_CENTER_X_RATIO - sourceX) / sourceW;
       let drawW, drawH, drawX, drawY;
       if (width >= 992) {
@@ -177,27 +182,23 @@ export default function CharacterCanvas({ onStateChange, motionEnabled = true })
         drawH = imgH * scale;
         drawX = width * 0.75 - drawW * faceCenterX;
         drawY = height * 0.5 - drawH * 0.5;
-      } else if (width >= 640) {
+      } else if (!mobile) {
         const scale = Math.max((height * 0.82) / imgH, (width * 0.43) / sourceW);
         drawW = sourceW * scale;
         drawH = imgH * scale;
         drawX = width * 0.75 - drawW * faceCenterX;
         drawY = height * 0.46 - drawH * 0.5;
       } else {
-        // Leave room for the hero copy while making the portrait easy to see.
-        const scale = Math.min((width * 0.88) / imgW, (height * 0.46) / imgH);
-        drawW = imgW * scale;
+        // The phone layout gives the portrait its own space above the copy.
+        const scale = Math.min((width * 0.94) / sourceW, height / imgH);
+        drawW = sourceW * scale;
         drawH = imgH * scale;
-        drawX = (width - drawW) / 2;
-        drawY = height * 0.36 - drawH * 0.5;
+        drawX = width / 2 - drawW * faceCenterX;
+        drawY = (height - drawH) / 2;
       }
 
-      const sideMargin = Math.min(24, width * 0.04);
-      const topMargin = Math.min(88, height * 0.12);
-      const bottomMargin = width < 640 ? 20 : 0;
-      if (width < 640) {
-        drawX = Math.max(sideMargin, Math.min(drawX, width - drawW - sideMargin));
-        drawY = Math.max(topMargin, Math.min(drawY, height - drawH - bottomMargin));
+      if (mobile) {
+        drawY = Math.max(0, Math.min(drawY, height - drawH));
       } else {
         ctx.beginPath();
         ctx.rect(width * 0.5, 0, width * 0.5, height);
@@ -268,7 +269,7 @@ export default function CharacterCanvas({ onStateChange, motionEnabled = true })
           drawW,
           drawH
         );
-        if (width >= 640) {
+        if (!mobile) {
           ctx.globalCompositeOperation = 'destination-in';
           const edgeFade = ctx.createLinearGradient(width * 0.5, 0, width * 0.5 + 88, 0);
           edgeFade.addColorStop(0, 'rgba(255,255,255,0)');

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 export default function CustomCursor({ isEyeContact }) {
   const dotRef = useRef(null);
   const ringRef = useRef(null);
+  const echoRef = useRef(null);
+  const echoPosition = useRef({ x: -100, y: -100 });
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -12,7 +14,8 @@ export default function CustomCursor({ isEyeContact }) {
 
   useEffect(() => {
     // Check if device supports fine pointer (mouse/trackpad)
-    if (typeof window === 'undefined' || window.matchMedia('(pointer: coarse)').matches) {
+    if (typeof window === 'undefined' || !window.matchMedia('(pointer: fine) and (hover: hover)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
@@ -73,6 +76,11 @@ export default function CustomCursor({ isEyeContact }) {
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringPosRef.current.x}px, ${ringPosRef.current.y}px, 0) translate(-50%, -50%)`;
       }
+      echoPosition.current.x += (ringPosRef.current.x - echoPosition.current.x) * .12;
+      echoPosition.current.y += (ringPosRef.current.y - echoPosition.current.y) * .12;
+      if (echoRef.current) {
+        echoRef.current.style.transform = `translate3d(${echoPosition.current.x}px, ${echoPosition.current.y}px, 0) translate(-50%, -50%)`;
+      }
 
       rafId = requestAnimationFrame(loop);
     }
@@ -99,6 +107,7 @@ export default function CustomCursor({ isEyeContact }) {
     >
       {/* Sharp glowing white inner dot */}
       <div ref={dotRef} className="cursor-dot" />
+      <div ref={echoRef} className="cursor-echo" />
 
       {/* Trailing soft aura ring */}
       <div ref={ringRef} className="cursor-aura-ring">
